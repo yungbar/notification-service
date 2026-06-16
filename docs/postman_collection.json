@@ -1,0 +1,122 @@
+{
+  "info": {
+    "name": "Notification Service",
+    "description": "Mass SMS/Email notification microservice — prioritized, reliable, idempotent.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080/api/v1" },
+    { "key": "batch_id", "value": "" },
+    { "key": "provider_message_id", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": { "raw": "{{baseUrl}}/health", "host": ["{{baseUrl}}"], "path": ["health"] }
+      }
+    },
+    {
+      "name": "Broadcast — transactional SMS (high priority)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "var json = pm.response.json();",
+              "if (json.batch_id) { pm.collectionVariables.set('batch_id', json.batch_id); }"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Idempotency-Key", "value": "order-{{$guid}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"channel\": \"sms\",\n  \"priority\": \"transactional\",\n  \"message\": \"Your access code is 4321\",\n  \"recipient_ids\": [\"sub_1001\", \"sub_1002\"]\n}"
+        },
+        "url": { "raw": "{{baseUrl}}/notifications", "host": ["{{baseUrl}}"], "path": ["notifications"] }
+      }
+    },
+    {
+      "name": "Broadcast — marketing email (bulk)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "var json = pm.response.json();",
+              "if (json.batch_id) { pm.collectionVariables.set('batch_id', json.batch_id); }"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"channel\": \"email\",\n  \"priority\": \"marketing\",\n  \"message\": \"Summer sale - 20% off this week!\",\n  \"recipient_ids\": [\"sub_2001\", \"sub_2002\", \"sub_2003\"]\n}"
+        },
+        "url": { "raw": "{{baseUrl}}/notifications", "host": ["{{baseUrl}}"], "path": ["notifications"] }
+      }
+    },
+    {
+      "name": "Broadcast — rejection demo (unknown + invalid recipients)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"channel\": \"sms\",\n  \"priority\": \"transactional\",\n  \"message\": \"Demo of rejected statuses\",\n  \"recipient_ids\": [\"sub_3001\", \"unknown_77\", \"invalid_42\"]\n}"
+        },
+        "url": { "raw": "{{baseUrl}}/notifications", "host": ["{{baseUrl}}"], "path": ["notifications"] }
+      }
+    },
+    {
+      "name": "Batch status (counts per status)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": { "raw": "{{baseUrl}}/batches/{{batch_id}}", "host": ["{{baseUrl}}"], "path": ["batches", "{{batch_id}}"] }
+      }
+    },
+    {
+      "name": "Subscriber notifications (history + status)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/subscribers/sub_1001/notifications",
+          "host": ["{{baseUrl}}"],
+          "path": ["subscribers", "sub_1001", "notifications"],
+          "query": [{ "key": "status", "value": "delivered", "disabled": true }]
+        }
+      }
+    },
+    {
+      "name": "Delivery receipt webhook (manual DLR)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"provider_message_id\": \"{{provider_message_id}}\",\n  \"status\": \"delivered\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/providers/delivery-receipts",
+          "host": ["{{baseUrl}}"],
+          "path": ["providers", "delivery-receipts"]
+        }
+      }
+    }
+  ]
+}

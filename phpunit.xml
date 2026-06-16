@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
+         bootstrap="vendor/autoload.php"
+         colors="true"
+         cacheDirectory=".phpunit.cache">
+    <testsuites>
+        <testsuite name="Unit">
+            <directory>tests/Unit</directory>
+        </testsuite>
+        <testsuite name="Feature">
+            <directory>tests/Feature</directory>
+        </testsuite>
+    </testsuites>
+    <source>
+        <include>
+            <directory>app</directory>
+        </include>
+    </source>
+    <php>
+        <!-- force="true" so these override the container's runtime env vars. -->
+        <env name="APP_ENV" value="testing" force="true"/>
+        <env name="APP_MAINTENANCE_DRIVER" value="file" force="true"/>
+        <env name="BCRYPT_ROUNDS" value="4" force="true"/>
+        <env name="CACHE_STORE" value="array" force="true"/>
+        <env name="DB_CONNECTION" value="pgsql" force="true"/>
+        <env name="DB_DATABASE" value="notifications_test" force="true"/>
+        <env name="QUEUE_CONNECTION" value="sync" force="true"/>
+        <env name="SESSION_DRIVER" value="array" force="true"/>
+        <env name="MAIL_MAILER" value="array" force="true"/>
+        <!-- Make the mock gateway deterministic during tests; per-test overrides win. -->
+        <env name="GATEWAY_TRANSIENT_FAILURE_RATE" value="0" force="true"/>
+        <env name="GATEWAY_PERMANENT_FAILURE_RATE" value="0" force="true"/>
+        <env name="GATEWAY_DELIVERY_SUCCESS_RATE" value="1" force="true"/>
+        <env name="GATEWAY_CALLBACK_MIN_DELAY" value="0" force="true"/>
+        <env name="GATEWAY_CALLBACK_MAX_DELAY" value="0" force="true"/>
+    </php>
+</phpunit>

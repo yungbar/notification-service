@@ -1,0 +1,11 @@
+# Normalize line endings to LF across platforms so the Docker build behaves
+# identically regardless of the OS the repo was cloned on.
+* text=auto eol=lf
+
+*.php text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.json text eol=lf
+*.md text eol=lf
+*.sh text eol=lf
+Dockerfile text eol=lf
